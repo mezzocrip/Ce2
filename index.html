@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>En route vers le CE2 ! 🚀</title>
+    <style>
+        :root {
+            --primary: #4A90E2;
+            --secondary: #FFB020;
+            --success: #2ECC71;
+            --danger: #E74C3C;
+            --bg: #F5F7FA;
+            --text: #2C3E50;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            text-align: center;
+        }
+
+        h1 {
+            color: var(--primary);
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+
+        p.subtitle {
+            font-size: 1.1rem;
+            color: #7F8C8D;
+            margin-bottom: 30px;
+        }
+
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .tab-btn {
+            padding: 12px 24px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #E0E6ED;
+            color: var(--text);
+        }
+
+        .tab-btn.active {
+            color: white;
+        }
+
+        .tab-btn[data-subject="francais"].active { background-color: #3498DB; }
+        .tab-btn[data-subject="maths"].active { background-color: #E67E22; }
+        .tab-btn[data-subject="anglais"].active { background-color: #9B59B6; }
+
+        .question-card {
+            background: #F8FAFC;
+            border: 2px solid #E2E8F0;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 25px;
+            text-align: left;
+            transition: transform 0.2s;
+        }
+
+        .question-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #334155;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        @media(min-width: 600px) {
+            .options {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .option-btn {
+            padding: 14px;
+            font-size: 1rem;
+            border: 2px solid #CBD5E1;
+            border-radius: 10px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            outline: none;
+            text-align: left;
+        }
+
+        .option-btn:hover:not(.disabled) {
+            background: #F1F5F9;
+            border-color: #94A3B8;
+        }
+
+        /* Classes de correction */
+        .option-btn.correct {
+            background-color: #D4EDDA !important;
+            border-color: var(--success) !important;
+            color: #155724 !important;
+            font-weight: bold;
+        }
+
+        .option-btn.incorrect {
+            background-color: #F8D7DA !important;
+            border-color: var(--danger) !important;
+            color: #721C24 !important;
+        }
+
+        .option-btn.disabled {
+            cursor: not-allowed;
+            opacity: 0.8;
+        }
+
+        .feedback {
+            margin-top: 10px;
+            font-weight: bold;
+            font-size: 1rem;
+            display: none;
+        }
+
+        .feedback.correct-text {
+            color: var(--success);
+            display: block;
+        }
+
+        .feedback.incorrect-text {
+            color: var(--danger);
+            display: block;
+        }
+
+        .score-board {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-top: 20px;
+            padding: 15px;
+            background: #EDF2F7;
+            border-radius: 10px;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Objectif CE2 ! 🎯</h1>
+        <p class="subtitle">Entraîne-toi en t'amusant pour être prêt à la rentrée !</p>
+
+        <div class="tabs">
+            <button class="tab-btn active" data-subject="francais">🇫🇷 Français</button>
+            <button class="tab-btn" data-subject="maths">➕ Maths</button>
+            <button class="tab-btn" data-subject="anglais">🇬🇧 Anglais</button>
+        </div>
+
+        <div class="score-board">
+            Score : <span id="score">0</span> / 20
+        </div>
+
+        <div id="quiz-container" style="margin-top: 30px;">
+            <!-- Les questions vont être générées ici par le JavaScript -->
+        </div>
+    </div>
+
+    <script>
+        const database = {
+            francais: [
+                { q: "Trouve le verbe dans : 'Le petit chat mange sa pâtée.'", o: ["petit", "chat", "mange", "pâtée"], a: 2 },
+                { q: "Comment écrit-on le pluriel de 'un cheval' ?", o: ["des chevals", "des chevaux", "des chevax"], a: 1 },
+                { q: "Quel est le synonyme de 'grand' ?", o: ["petit", "immense", "rapide", "joli"], a: 1 },
+                { q: "Trouve le mot correctement orthographié :", o: ["un gato", "un gâteau", "un gatô"], a: 1 },
+                { q: "Dans la phrase 'Elle chante bien', quel est le pronom personnel ?", o: ["Elle", "chante", "bien"], a: 0 },
+                { q: "Quel est le féminin du mot 'un boulanger' ?", o: ["une boulange", "une boulangère", "une boulangèree"], a: 1 },
+                { q: "Trouve le mot intrus (qui n'est pas de la même famille) :", o: ["dent", "dentiste", "dentier", "dessin"], a: 3 },
+                { q: "Complète : 'Demain, nous ___ à la piscine.'", o: ["allons", "irons", "sommes allés"], a: 1 },
+                { q: "Quelle est la nature du mot 'bleu' dans 'une fleur bleue' ?", o: ["Un verbe", "Un nom", "Un adjectif"], a: 2 },
+                { q: "Trouve le contraire de 'froid' :", o: ["glacé", "chaud", "tiède"], a: 1 },
+                { q: "Quelle phrase est correctement ponctuée ?", o: ["Qui est là !", "Qui est là ?", "Qui est là."], a: 1 },
+                { q: "Comment écrit-on le mot 'photo' au pluriel ?", o: ["des photos", "des photoes", "des photox"], a: 0 },
+                { q: "Quel est le sujet dans : 'Le chien de Thomas aboie fort.'", o: ["Thomas", "aboie", "Le chien de Thomas"], a: 2 },
+                { q: "Complète : 'Ils ___ un beau dessin.' (verbe faire au présent)", o: ["font", "faisons", "faites"], a: 0 },
+                { q: "Quel mot s'écrit avec 'm' devant 'b' ?", o: ["un t_bour", "une cha_bre", "un g_don"], a: 1 },
+                { q: "Trouve le nom propre dans cette liste :", o: ["paris", "Paris", "ville", "pays"], a: 1 },
+                { q: "Quelle est la lettre muette à la fin de 'grand' ?", o: ["d", "t", "s"], a: 0 },
+                { q: "Complète : 'Tu ___ très gentil.'", o: ["est", "es", "ai"], a: 1 },
+                { q: "Quel mot est un nom féminin ?", o: ["cahier", "table", "crayon", "sac"], a: 1 },
+                { q: "Trouve le verbe conjugué au passé composé :", o: ["Je joue", "J'ai joué", "Je jouerai"], a: 1 }
+            ],
+            maths: [
+                { q: "Calcule : 15 + 8 = ?", o: ["21", "22", "23", "24"], a: 2 },
+                { q: "Combien y a-t-il de dizaines dans 142 ?", o: ["1", "4", "2"], a: 1 },
+                { q: "Calcule : 5 x 3 = ?", o: ["12", "15", "18", "20"], a: 1 },
+                { q: "Quel est le double de 12 ?", o: ["6", "20", "24", "14"], a: 2 },
+                { q: "Quel nombre est juste avant 400 ?", o: ["390", "399", "401"], a: 1 },
+                { q: "Calcule : 50 - 15 = ?", o: ["35", "45", "30"], a: 0 },
+                { q: "Quelle est la moitié de 20 ?", o: ["5", "10", "15"], a: 1 },
+                { q: "Complète la suite : 10, 20, 30, ___", o: ["35", "40", "50"], a: 1 },
+                { q: "Quel nombre est le plus grand ?", o: ["389", "398", "309"], a: 1 },
+                { q: "Calcule : 2 x 8 = ?", o: ["14", "16", "18"], a: 1 },
+                { q: "Combien font 3 centaines, 2 dizaines et 5 unités ?", o: ["352", "235", "325"], a: 2 },
+                { q: "Si j'ai 3 pièces de 2 euros, combien d'argent ai-je ?", o: ["5 euros", "6 euros", "8 euros"], a: 1 },
+                { q: "Quelle figure a 3 côtés ?", o: ["Un carré", "Un triangle", "Un rectangle"], a: 1 },
+                { q: "Calcule : 100 + 40 + 7 = ?", o: ["147", "1047", "174"], a: 0 },
+                { q: "Un livre coûte 8€. Je donne un billet de 10€. Combien on me rend ?", o: ["1€", "2€", "3€"], a: 1 },
+                { q: "Calcule : 30 + 40 = ?", o: ["70", "80", "90"], a: 0 },
+                { q: "Quel est le nombre écrit en lettres : 'deux-cents' ?", o: ["20", "200", "2000"], a: 1 },
+                { q: "Combien de minutes y a-t-il dans une heure ?", o: ["30", "60", "100"], a: 1 },
+                { q: "Calcule : 10 x 7 = ?", o: ["17", "70", "700"], a: 1 },
+                { q: "Si j'ai 4 paquets de 5 bonbons, combien ai-je de bonbons ?", o: ["9", "15", "20"], a: 2 }
+            ],
+            anglais: [
+                { q: "Que signifie 'Hello' ?", o: ["Au revoir", "Bonjour", "Merci"], a: 1 },
+                { q: "Quelle couleur est 'Red' ?", o: ["Bleu", "Vert", "Rouge"], a: 2 },
+                { q: "Comment dit-on 'un chat' ?", o: ["A dog", "A cat", "A bird"], a: 1 },
+                { q: "Compte : One, Two, Three, ___ ?", o: ["Four", "Five", "Six"], a: 0 },
+                { q: "Que signifie 'Thank you' ?", o: ["S'il vous plaît", "Bonjour", "Merci"], a: 2 },
+                { q: "Quel animal est 'a rabbit' ?", o: ["un lapin", "un écureuil", "un poisson"], a: 0 },
+                { q: "Que veut dire 'Yellow' ?", o: ["Bleu", "Jaune", "Orange"], a: 1 },
+                { q: "Comment dit-on 'maman' en anglais ?", o: ["Dad", "Sister", "Mum (or Mother)"], a: 2 },
+                { q: "Que signifie 'Goodbye' ?", o: ["Bonjour", "Au revoir", "À demain"], a: 1 },
+                { q: "Quel est le nombre 'Eight' ?", o: ["6", "7", "8", "9"], a: 2 },
+                { q: "Quelle couleur est 'Blue' ?", o: ["Bleu", "Rose", "Gris"], a: 0 },
+                { q: "Comment dit-on 'un chien' ?", o: ["A mouse", "A dog", "A horse"], a: 1 },
+                { q: "Que signifie 'Stand up' ?", o: ["Assieds-toi", "Lève-toi", "Écris"], a: 1 },
+                { q: "Comment dit-on 'papa' ?", o: ["Brother", "Dad (or Father)", "Uncle"], a: 1 },
+                { q: "Quel jour est 'Monday' ?", o: ["Lundi", "Mardi", "Mercredi"], a: 0 },
+                { q: "Que signifie 'Green' ?", o: ["Noir", "Blanc", "Vert"], a: 2 },
+                { q: "Comment dit-on 'un livre' ?", o: ["A pen", "A book", "A bag"], a: 1 },
+                { q: "Quel fruit est 'an apple' ?", o: ["une banane", "une pomme", "une orange"], a: 1 },
+                { q: "Que signifie 'How are you?' ?", o: ["Quel âge as-tu ?", "Comment ça va ?", "Comment tu t'appelles ?"], a: 1 },
+                { q: "Quel nombre est 'Ten' ?", o: ["5", "10", "15"], a: 1 }
+            ]
+        };
+
+        let currentSubject = "francais";
+        let scores = { francais: 0, maths: 0, anglais: 0 };
+        let answeredQuestions = { francais: {}, maths: {}, anglais: {} };
+
+        const tabButtons = document.querySelectorAll('.tab-btn');
+        const quizContainer = document.getElementById('quiz-container');
+        const scoreSpan = document.getElementById('score');
+
+        // Gérer le changement d'onglets (Matières)
+        tabButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                tabButtons.forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+                currentSubject = button.getAttribute('data-subject');
+                renderQuiz();
+            });
+        });
+
+        // Afficher les questions de la matière sélectionnée
+        function renderQuiz() {
+            quizContainer.innerHTML = "";
+            const questions = database[currentSubject];
+            
+            // Mise à jour du score affiché
+            scoreSpan.innerText = scores[currentSubject];
+
+            questions.forEach((qData, qIndex) => {
+                const card = document.createElement('div');
+                card.className = "question-card";
+
+                const qText = document.createElement('div');
+                qText.className = "question-text";
+                qText.innerText = `${qIndex + 1}. ${qData.q}`;
+                card.appendChild(qText);
+
+                const optionsDiv = document.createElement('div');
+                optionsDiv.className = "options";
+
+                const hasBeenAnswered = answeredQuestions[currentSubject][qIndex] !== undefined;
+                const chosenAnswer = answeredQuestions[currentSubject][qIndex];
+
+                qData.o.forEach((option, oIndex) => {
+                    const btn = document.createElement('button');
+                    btn.className = "option-btn";
+                    btn.innerText = option;
+
+                    // Si la question a déjà été répondue
+                    if (hasBeenAnswered) {
+                        btn.classList.add('disabled');
+                        btn.disabled = true;
+                        if (oIndex === qData.a) {
+                            btn.classList.add('correct'); // La bonne réponse s'affiche toujours en vert après validation
+                        } else if (oIndex === chosenAnswer) {
+                            btn.classList.add('incorrect'); // Si l'enfant s'était trompé, sa fausse réponse est en rouge
+                        }
+                    } else {
+                        // Au clic sur une réponse
+                        btn.addEventListener('click', () => selectAnswer(qIndex, oIndex, btn, optionsDiv));
+                    }
+
+                    optionsDiv.appendChild(btn);
+                });
+
+                card.appendChild(optionsDiv);
+
+                // Message d'aide / bravo
+                const feedback = document.createElement('div');
+                feedback.className = "feedback";
+                feedback.id = `feedback-${qIndex}`;
+                if (hasBeenAnswered) {
+                    if (chosenAnswer === qData.a) {
+                        feedback.innerText = "✨ Bravo ! C'est la bonne réponse !";
+                        feedback.className = "feedback correct-text";
+                    } else {
+                        feedback.innerText = "❌ Dommage, réessaye à la prochaine partie !";
+                        feedback.className = "feedback incorrect-text";
+                    }
+                }
+                card.appendChild(feedback);
+
+                quizContainer.appendChild(card);
+            });
+        }
+
+        // Action quand l'enfant choisit une réponse
+        function selectAnswer(qIndex, oIndex, clickedBtn, optionsDiv) {
+            const qData = database[currentSubject][qIndex];
+            const buttons = optionsDiv.querySelectorAll('.option-btn');
+            const feedback = document.getElementById(`feedback-${qIndex}`);
+
+            // Désactiver tous les boutons de cette question pour geler le choix
+            buttons.forEach(btn => {
+                btn.classList.add('disabled');
+                btn.disabled = true;
+            });
+
+            // Enregistrer le choix
+            answeredQuestions[currentSubject][qIndex] = oIndex;
+
+            if (oIndex === qData.a) {
+                // BONNE RÉPONSE : Vert !
+                clickedBtn.classList.add('correct');
+                scores[currentSubject]++;
+                scoreSpan.innerText = scores[currentSubject];
+                feedback.innerText = "✨ Bravo ! C'est la bonne réponse !";
+                feedback.className = "feedback correct-text";
+            } else {
+                // MAUVAISE RÉPONSE : Rouge et correction verte
+                clickedBtn.classList.add('incorrect');
+                buttons[qData.a].classList.add('correct'); // On montre la bonne réponse en vert
+                feedback.innerText = "❌ Ce n'est pas tout à fait ça, regarde la réponse en vert !";
+                feedback.className = "feedback incorrect-text";
+            }
+        }
+
+        // Lancement initial
+        renderQuiz();
+    </script>
+</body>
+</html>
